@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3f5ef">
+  <title>BrewBook — рецепты кофе</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="BrewBook — главная"><span class="brand-mark">B</span><span>BrewBook</span></a>
+      <p class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-link active" data-view="recipes"><span>▦</span> Мои рецепты</button>
+        <button class="nav-link" data-view="discover"><span>⌕</span> Найти кофе</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon">✳</span>
+        <p>Хороший кофе начинается с любопытства.</p>
+        <small>Записывай, сравнивай, повторяй.</small>
+      </div>
+      <div class="sidebar-footer">ЛИЧНАЯ КОФЕЙНАЯ БИБЛИОТЕКА</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">ВАША КОЛЛЕКЦИЯ</p><h1 id="pageTitle">Мои рецепты</h1></div>
+        <button class="primary-button" id="openCreate">＋ Новый рецепт</button>
+      </header>
+
+      <section id="recipesView" class="view">
+        <div class="stats-row">
+          <article class="stat-card"><span>Всего рецептов</span><strong id="totalCount">0</strong><small>в вашей библиотеке</small></article>
+          <article class="stat-card"><span>Методов</span><strong id="methodCount">0</strong><small>способов заваривания</small></article>
+          <article class="stat-card"><span>Избранное</span><strong id="favoriteCount">0</strong><small>рецептов под рукой</small></article>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-control"><span>Поиск</span><input id="recipeSearch" type="search" placeholder="Название, сорт, заметка…"></label>
+          <label><span>Метод</span><select id="methodFilter"><option value="all">Все методы</option></select></label>
+          <label><span>Сортировка</span><select id="sortOrder"><option value="newest">Сначала новые</option><option value="name">По названию</option><option value="time">По времени</option></select></label>
+          <label class="favorite-filter"><span>Показывать</span><select id="favoriteFilter"><option value="all">Все рецепты</option><option value="favorites">Избранное</option></select></label>
+        </div>
+
+        <div class="section-line"><div><p class="eyebrow">КОЛЛЕКЦИЯ</p><h2>Ваши рецепты</h2></div><span id="visibleCount" class="muted-count"></span></div>
+        <div id="recipeGrid" class="recipe-grid"></div>
+        <div id="emptyRecipes" class="empty-state" hidden><div class="empty-icon">☕</div><h3>Пока здесь пусто</h3><p>Добавьте первый рецепт и сохраните удачную чашку.</p><button class="primary-button" id="emptyCreate">Создать рецепт</button></div>
+      </section>
+
+      <section id="discoverView" class="view" hidden>
+        <div class="discover-intro"><div><p class="eyebrow">ВНЕШНИЙ КАТАЛОГ</p><h2>Исследуйте кофе</h2><p>Поиск продуктов в открытой базе Open Food Facts. Данные загружаются по запросу.</p></div><div class="api-mark">API<br><b>↗</b></div></div>
+        <form id="productSearchForm" class="api-search"><input id="productSearch" type="search" minlength="2" placeholder="Например, Ethiopia coffee" aria-label="Название кофе" required><button class="primary-button" type="submit">Найти продукты</button></form>
+        <p id="apiStatus" class="api-status" role="status" aria-live="polite">Введите запрос, чтобы найти продукты.</p>
+        <div id="productResults" class="product-results"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="recipeDialog" class="recipe-dialog">
+    <form id="recipeForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">ВАША КОФЕЙНАЯ КАРТОТЕКА</p><h2 id="dialogTitle">Новый рецепт</h2></div><button type="button" class="icon-button" id="closeDialog" aria-label="Закрыть">×</button></div>
+      <input type="hidden" id="recipeId">
+      <div class="form-grid">
+        <label class="wide">Название рецепта<input id="recipeName" maxlength="70" required placeholder="Например, Эфиопия — V60"></label>
+        <label>Метод<select id="recipeMethod" required><option value="V60">V60</option><option value="AeroPress">AeroPress</option><option value="French Press">French Press</option><option value="Chemex">Chemex</option><option value="Кемекс">Кемекс</option><option value="Турка">Турка</option><option value="Другой">Другой</option></select></label>
+        <label>Кофе, сорт или обжарка<input id="coffeeName" maxlength="80" placeholder="Эфиопия, натуральная обработка"></label>
+        <label>Кофе, г<input id="coffeeGrams" type="number" min="1" max="100" step="0.1" required value="15"></label>
+        <label>Вода, мл<input id="waterMl" type="number" min="20" max="2000" step="1" required value="250"></label>
+        <label>Температура, °C<input id="temperature" type="number" min="60" max="100" step="1" required value="93"></label>
+        <label>Время, сек<input id="brewTime" type="number" min="10" max="1800" step="5" required value="180"></label>
+        <label class="wide">Последовательность проливов<textarea id="pourPlan" rows="3" maxlength="500" placeholder="0:00 — 50 мл, bloom&#10;0:40 — долить до 150 мл&#10;1:20 — долить до 250 мл"></textarea></label>
+        <label class="wide">Заметки<textarea id="notes" rows="3" maxlength="500" placeholder="Вкус, помол, что хочется изменить…"></textarea></label>
+      </div>
+      <p id="formError" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Отмена</button><button type="submit" class="primary-button">Сохранить рецепт</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
